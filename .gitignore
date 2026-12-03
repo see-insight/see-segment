@@ -18,6 +18,7 @@ __pycache__
 .ipynb_checkpoints
 .ipynb_checkpoints/*
 .tox
+.pytest_cache
 .DS_Store
 \#*#
 .#*
