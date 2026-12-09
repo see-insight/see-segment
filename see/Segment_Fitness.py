@@ -8,6 +8,7 @@ from see.base_classes import algorithm
 
 
 def countMatches(inferred, ground_truth):
+    """countMatches using numpy vectorization."""
     """Map the segments in the inferred segmentation mask to the ground truth segmentation.
 
      mask, and record the number of pixels in each of these mappings as well as the number
@@ -24,26 +25,23 @@ def countMatches(inferred, ground_truth):
     len(n) -- Number of segments in ground truth segmentation mask.
 
     """
-    #print(f" {inferred.shape=} {ground_truth.shape=}")
     assert inferred.shape == ground_truth.shape
-    m = set()
-    n = set()
-    setcounts = dict()
-    for r in range(inferred.shape[0]):
-        for c in range(inferred.shape[1]):
-            i_key = inferred[r, c]
-            m.add(i_key)
-            g_key = ground_truth[r, c]
-            n.add(g_key)
-            if i_key in setcounts:
-                if g_key in setcounts[i_key]:
-                    setcounts[i_key][g_key] += 1
-                else:
-                    setcounts[i_key][g_key] = 1
-            else:
-                setcounts[i_key] = dict()
-                setcounts[i_key][g_key] = 1
-    return setcounts, len(m), len(n)
+    pred = np.asarray(inferred).ravel()
+    gt = np.asarray(ground_truth).ravel()
+    pred_labels, pred_idx = np.unique(pred, return_inverse=True)
+    gt_labels, gt_idx = np.unique(gt, return_inverse=True)
+    m, n = len(pred_labels), len(gt_labels)
+    pairs = pred_idx * n + gt_idx
+    unique_pairs, first, counts = np.unique(
+        pairs, return_index=True, return_counts=True
+    )
+    setcounts = {}
+    for k in np.argsort(first):
+        i, j = divmod(int(unique_pairs[k]), n)
+        pl = pred_labels[i].item()
+        gl = gt_labels[j].item()
+        setcounts.setdefault(pl, {})[gl] = int(counts[k])
+    return setcounts, m, n
 
 
 def countsets(setcounts):

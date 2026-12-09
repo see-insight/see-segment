@@ -9,7 +9,7 @@ In order to achieve this goal, this project will utilize the power of genetic al
 ---
 
 ### Dependencies
-* python 3.7
+* python
   * [conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html)
   * [jupyter](https://jupyter.readthedocs.io/en/latest/install.html)
 * [numpy](https://anaconda.org/anaconda/numpy)
@@ -20,6 +20,7 @@ In order to achieve this goal, this project will utilize the power of genetic al
 * [scoop](https://scoop.readthedocs.io/en/0.7/install.html)
 * [cv2](https://docs.opencv.org/master/da/df6/tutorial_py_table_of_contents_setup.html)
 * [pdoc3](https://pypi.org/project/pdoc3/)
+* [StackGP](https://hoolagans.github.io/StackGP-Documentation/)
 
 Dependencies can be installed individually or by creating a conda environment using the command below:  
 
@@ -30,6 +31,39 @@ Dependencies can be installed individually or by creating a conda environment us
 **Manually:**  
 
 	conda env create --prefix ./envs --file environment.yml
+
+To check if the install worked properly run the command below:
+
+**With makefile:** 
+
+```
+make test
+```
+
+### Example SEE-segment workflows
+
+**For Today:**
+
+The HowToUse_Example or Interactive_Example notebooks both provide a hands-on introduction to using this library.
+
+**With makefile:**
+
+```
+make install
+make demo
+```
+
+**For Tomorrow:**
+
+Inside the StackGP folder there is a demo notebook currently under development that shows an implementation of SEE with StackGP instead of deap as the core genetic processing library.
+
+```
+StackGP/SegmentationGPModelDemo.ipynb
+```
+
+**Disclaimer of Limitations:
+
+This example notebook demonstrates a functional end-to-end workflow for using StackGP with the existing SEE segmentors. However, the implementation is still under development as such has not been fully validated. As such, the results should be interpreted with caution and should not be considered reliable without further testing and verification.
 
 ### An Intro to SEE  
 
