@@ -1,5 +1,5 @@
 ---
-title: 'My Research Software Title'
+title: 'Integrating StackGP into SEE-Segment'
 authors:
   - name: James McAlvey
     affiliation: '1'
@@ -10,55 +10,76 @@ affiliations:
 
 # Summary
 
-Provide a concise summary of the software and its purpose for a broad, non-specialist audience. Explain what the software does and why it matters in a research context.
+SEE-Segment (Simple Evolutionary Exploration) is a Python library that uses evolutionary algorithms to identify effective image segmentation algorithms and their parameters based on example segmentations. This project investigates replacing DEAP with StackGP to improve the maintainability, usability, and efficiency of the existing software.
 
 # Statement of need
 
-Describe the problem that the software addresses and why it is important. Explain who the intended users are and how the software fits into the broader research landscape.
+Image segmentation is an important part of many scientific image analysis workflows. However, manually identifying an appropriate segmentation algorithm and optimizing its parameters can be time-consuming. SEE-Segment automates this process, reducing the amount of time researchers need to spend developing customized segmentation workflows.
+
+**[ADD: A specific example of a research application that would benefit from SEE-Segment.]**
 
 # State of the field
 
-Briefly describe related software or methods in the field and explain how your work compares to or builds on them. If relevant, explain what gap your project addresses.
+The existing implementation of SEE-Segment uses DEAP, a general-purpose evolutionary computation library in Python. StackGP is an alternative library that uses stack-based genetic programming and has previously been used for symbolic regression and active learning. This project explores extending its application to image segmentation.
+
+**[ADD: Why StackGP was initially expected to be more efficient than DEAP, particularly any architectural differences that motivated this decision.]**
 
 # Software design
 
-Describe the main design choices, architecture, or workflow decisions that shape the software. Focus on meaningful trade-offs and why the chosen approach is appropriate for the research problem.
+The current implementation uses the existing SEE segmentors as inputs to StackGP and evaluates the resulting segmentation masks against a ground truth mask using the existing SEE fitness function. This allows us to investigate StackGP without rewriting the existing segmentation algorithms.
 
-Obviously the main software decision in this coding project was to use StackGP instead of deap for the genetic processing. The goal is to make SEE-segment more modern and robust and we thought StackGP would cut down the runtime. However an initial benchmark test showed that the old version with deap was substantially faster than the new version with StackGP with both producing similar segmentation masks (depends on the specific run but roughly 30 seconds compared to 8 minutes). More research is needed to see what is currently using so many resources when run with StackGP and if it would be possible to improve the runtime. Because the difference is so significant I strongly suspect that there is a bug somewhere or that SEE is using a trick of some sort that we haven't implemented with StackGP.
+**[ADD: A brief description of how the genetic programming workflow is configured, including the available segmentors and how candidate solutions are generated and evaluated.]**
+
+An initial benchmark showed that the old implementation with DEAP was substantially faster than the new implementation with StackGP, with runtimes of roughly 30 seconds and 8 minutes, respectively. Both implementations produced visually similar segmentation masks, although the results varied between runs. Because the difference in runtime is so significant, I suspect that there is either an issue with the current implementation or an optimization that SEE uses that we haven't implemented with StackGP.
+
+**[ADD: Benchmark parameters, hardware, and quantitative segmentation fitness scores for both implementations. A figure comparing the original image, ground truth, and generated masks would also be useful.]**
 
 # Research impact
 
-Summarize the current or expected impact of the software. This can include reproducible analyses, adoption by others, or evidence of significance in the research workflow. Keep this specific and realistic rather than promotional.
+The current implementation demonstrates the feasibility of using StackGP with the existing SEE segmentors. The example notebook, README, and environment file provide a starting point for future developers to reproduce and extend this work. Future work will focus on identifying performance bottlenecks, implementing pre- and post-processors, and fully integrating StackGP into SEE-Segment.
+
+**[ADD: A direct link to the example notebook or your project repository.]**
 
 # Project evolution and lessons learned
 
-Use this section to draft short reflections from each in-class activity. These notes can later be refined into the final report and should connect the course activities to your project.
+My initial goal was to fully replace DEAP with StackGP. However, as the semester progressed, I realized that modifying an existing software library was significantly more difficult than I had anticipated, so I adjusted my goal to developing a functional example notebook. Meeting with Nate helped me better understand StackGP and how it could be adapted to our project. I also learned the importance of benchmarking rather than assuming that a new implementation will be more efficient. Receiving a code review from Dirk helped me recognize the importance of writing readable and reusable code when contributing to a long-term research project.
 
 ## Modeling Intro
 
-Module 1 Reflection: I learned about turning scripts into functions and functions into libraries. This will be useful in my project because I'm working on updating an existing library and switching out a core aspect of it. By using modular coding with reusable functions and libraries it will be easier to isolate the chunks of code that need to be switched out. This will also be very helpful if I get to implementing the toggleable option where we can switch between different genetic processors. The goal in that case would be to have no duplicate code which wouldn't be possible without functions and libraries.
+Module 1 Reflection: I learned about turning scripts into functions and functions into libraries. Modular coding will make it easier to isolate and replace individual components of SEE-Segment. This will also be helpful if we eventually implement an option to switch between different genetic programming libraries without duplicating code.
 
 ## Analytical Modeling
 
-Module 2 Reflection: This assignment was super helpful for my project in particular because of the hands on practice with StackGP which is set to be the new core library in See-Segment. I learned how to setup the genetic algorithm process and was able to mess around with parameters and explore how that changed the outputs. The one thing I'm curious to learn is its not immedatietly obvious to me how segmentation and fitting data to an equation are related enough to be implemented with the same tool.
+Module 2 Reflection: This assignment was particularly helpful for my project because of the hands-on practice with StackGP. I learned how to set up the genetic programming process and explore how changing its parameters affected the outputs. I was also interested in understanding how genetic programming could be applied to both symbolic regression and image segmentation.
 
 ## Physical Modeling
 
-Module 3 Reflection: This module was particularly intersting to me because I did FEM simulations for an internship a couple summers ago. An important thing to validate before trusting a physical model is that an example worflow produces results similar to experimental results. For my project the example segmentations are just images which are sort of a physical thing that you can observe so a good test for my workflow would be to see how well it reproduces those segmentations.
+Module 3 Reflection: This module was particularly interesting to me because I did FEM simulations during a previous internship. An important step before trusting a physical model is validating its results against experimental observations. Similarly, I can evaluate my segmentation workflow by comparing its outputs to ground truth segmentations.
 
 ## Data-Driven Modeling
 
-Module 4 Reflection:
-Across the array tasks everything was the same except for the search seed, this is important because it ensures that each task has the same training data but tries different algorithms in the search space. The selected pipeline was only marginally better than the other runs but the accuracy of 1.000 proves that it is a very good choice for our final model. Ranking by the final test score would result in data leakage and would effectively result in using test data to train our model. A future teamate would at least need the array summary as it contains all of the changeable inputs for TPOT like seed and metric etc, as well as containing the versions of scikit_learn and TPOT. They would also need our labeled input data, in this case one of the scikit_learn example sets. Important artifacts would be the run jsons and the array summary. I think the hardest part of this workflow was robustness as a lot of the TPOT iterations failed and threw errors due to mismatches in the preprocessors and classifiers. It did continue to run and gave us solid results but all of those wasted searches significantly decrease how much of the search space we covered. Before next time I would explore possible ways to cut down on these failed models so as to keep the search as efficient as possible.
+Module 4 Reflection: Across the array tasks, everything was the same except for the search seed. This ensured that each task used the same training data while exploring the search space differently. The selected pipeline achieved a balanced accuracy of 1.000 on the held-out test set. Ranking pipelines by their final test scores would have resulted in data leakage.
+
+To reproduce this workflow, a future teammate would need the labeled input data, run JSONs, and array summary, which contains the search parameters and software versions.
+
+I think the hardest part of this workflow was robustness, as many TPOT iterations failed due to mismatches between preprocessors and classifiers. Although the workflow continued running and produced good results, these failed iterations reduced how much of the search space we covered. This is also relevant to my research project, where the efficiency of the genetic programming search is an important consideration.
 
 # AI usage disclosure
 
-Describe whether generative AI tools were used in the development of the software, documentation, or manuscript. If no AI tools were used, state that clearly. If they were used, describe the nature of the assistance and how the results were checked.
+Generative AI, primarily ChatGPT, was used to assist with code development, debugging, documentation, and editing this manuscript.
+
+**[ADD: A sentence explaining how you verified AI-generated code and information.]**
 
 # Acknowledgements
 
-List any contributors, funding sources, or support that should be acknowledged.
+I would like to thank Dirk Colbry for his guidance and code review, Nate for his assistance with StackGP and for providing an example notebook, and the Michigan State University VIP program for providing the opportunity to work on this project.
+
+**[ADD: Nate's full name and any applicable funding sources.]**
 
 # References
 
-Add references to related software, methods, and relevant literature.
+SEE-Segment. https://github.com/see-insight/see-segment
+
+StackGP. https://github.com/hoolagans/StackGP
+
+Fortin, F. A., De Rainville, F. M., Gardner, M. A., Parizeau, M., & Gagné, C. (2012). DEAP: Evolutionary Algorithms Made Easy. Journal of Machine Learning Research, 13, 2171–2175. https://www.jmlr.org/papers/v13/fortin12a.html
